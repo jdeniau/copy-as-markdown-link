@@ -269,6 +269,11 @@ function showToast(message) {
     }, 2000);
 }
 
+// Keeps the toast short on pages with very long titles
+function truncate(text, maxLength = 100) {
+    return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
+}
+
 function notifyTab(tabId, message) {
     browser.scripting.executeScript({ target: { tabId: tabId }, func: showToast, args: [message] }).catch(error => {
         // Browser pages (about:, chrome://, add-ons stores...) cannot be scripted: the toolbar icon remains the only feedback
@@ -315,7 +320,7 @@ function copyLink(typeOfLink, data, url, tabId) {
             setTimeout(() => {
                 setIcon();
             }, 2000);
-            notifyTab(tabId, `✓ ${linkTitle} copied`);
+            notifyTab(tabId, `✓ ${linkTitle} copied: ${truncate(rawTitle)}`);
         }).catch(err => {
             console.error("Failed to copy:", err);
             notifyTab(tabId, `✗ Failed to copy the ${linkTitle}`);
